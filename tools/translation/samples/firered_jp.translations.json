@@ -1,0 +1,150 @@
+[
+ {
+  "offset": "0x3DD46C",
+  "translated": "CONTROLS"
+ },
+ {
+  "offset": "0x3DD21E",
+  "translated": "NEW GAME"
+ },
+ {
+  "offset": "0x3DD22A",
+  "translated": "CONTINUE"
+ },
+ {
+  "offset": "0x3DD4C6",
+  "translated": "BOY"
+ },
+ {
+  "offset": "0x3DD4CC",
+  "translated": "GIRL"
+ },
+ {
+  "offset": "0x3DD488",
+  "translated": "{F800}NEXT",
+  "ptrs": [
+   "0x12F748"
+  ]
+ },
+ {
+  "offset": "0x3DD490",
+  "translated": "{F801}BACK",
+  "ptrs": [
+   "0x12F844"
+  ]
+ },
+ {
+  "offset": "0x1AA09D",
+  "translated": "Are you a boy?\nOr are you a girl?"
+ },
+ {
+  "offset": "0x1A9FA0",
+  "translated": "Buttons are explained\nin order of use"
+ },
+ {
+  "offset": "0x1A9FC2",
+  "translated": "Moves your character up,\ndown, left and right.\nAlso used to choose options."
+ },
+ {
+  "offset": "0x1A9FF2",
+  "translated": "Used to confirm, check\nthings, and advance text."
+ },
+ {
+  "offset": "0x1AA012",
+  "translated": "This button cancels -\ngo back or quit."
+ },
+ {
+  "offset": "0x1AA02D",
+  "translated": "Use this button to\nopen the menu."
+ },
+ {
+  "offset": "0x1AA049",
+  "translated": "Swap items, or register\nan important one to use."
+ },
+ {
+  "offset": "0x1AA06B",
+  "translated": "If you need help on how\nto play, press the\nL or R Button."
+ },
+ {
+  "offset": "0x1AA0B7",
+  "translated": "In the world about to open,\nyou become the hero\nof your own adventure.\n\nIn towns, roads, caves and\nhomes - everywhere you go -\ntalk to people you meet and\nexamine things to gather\nhints and information."
+ },
+ {
+  "offset": "0x1AA13E",
+  "translated": "Then, by helping those in\nneed and solving mysteries,\nnew paths open up.\nPress ever onward.\n\nAt times you may be\nchallenged to a battle, or\nface wild creatures."
+ },
+ {
+  "offset": "0x1AA1B8",
+  "translated": "Through your adventure,\ntalking with all sorts of\npeople and growing along\nthe way - that is the\ngreatest goal of all.\n\n   Press A to begin!"
+ },
+ {
+  "offset": "0x1AA211",
+  "translated": "Nice to meet you!{FB}Welcome to the world\nof POKEMON!{FB}My name is OAK.\nPeople call me the{FA}POKEMON PROFESSOR.{FB}"
+ },
+ {
+  "offset": "0x1AA25B",
+  "translated": "In this world..."
+ },
+ {
+  "offset": "0x1AA264",
+  "translated": "live creatures known\nas POKEMON,{FA}all over the place!{FB}"
+ },
+ {
+  "offset": "0x1AA28E",
+  "translated": "Some people keep POKEMON\nas pets. Others use{FA}them for battle....{FB}And myself....{FB}I study POKEMON\nas my work.{FB}"
+ },
+ {
+  "offset": "0x1AA2E2",
+  "translated": "First, tell me\na little about you!{FB}"
+ },
+ {
+  "offset": "0x1AA2FE",
+  "translated": "What is your name?{FB}"
+ },
+ {
+  "offset": "0x1AA309",
+  "translated": "Hmm....\nSo you are {FD01}!"
+ },
+ {
+  "offset": "0x1AA31A",
+  "translated": "This is my grandson.{FB}He has been your friend\nsince childhood, and your\nrival.{FB}....Er?\nWhat was his name now?"
+ },
+ {
+  "offset": "0x1AA355",
+  "translated": "What is your rival's name....?"
+ },
+ {
+  "offset": "0x1AA367",
+  "translated": "{FD06}, eh?"
+ },
+ {
+  "offset": "0x1AA371",
+  "translated": "That's right, I remember!\nHis name is {FD06}!{FB}"
+ },
+ {
+  "offset": "0x1AA38C",
+  "translated": "{FD01}!{FB}Now, at last,\nyour very own story begins!{FB}A world of dreams and\nadventure awaits!{FB}Let's go!"
+ },
+ {
+  "offset": "0x3DF85F",
+  "translated": "YOUR NAME?"
+ },
+ {
+  "offset": "0x3DF9EC",
+  "translated": "{F80C}MOVE",
+  "ptrs": [
+   "0xC17BC",
+   "0xC24C4",
+   "0xC3A20"
+  ]
+ },
+ {
+  "offset": "0x3DF9E5",
+  "translated": "{F800}OK",
+  "ptrs": [
+   "0xC21B8",
+   "0xC287C",
+   "0xC61E0"
+  ]
+ }
+]
