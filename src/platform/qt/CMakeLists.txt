@@ -114,6 +114,7 @@ set(SOURCE_FILES
 	ColorPicker.cpp
 	CoreManager.cpp
 	CoreController.cpp
+	TextTranslation.cpp
 	Display.cpp
 	DisplayGL.cpp
 	DisplayQt.cpp
