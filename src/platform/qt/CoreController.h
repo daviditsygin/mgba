@@ -12,6 +12,7 @@
 #include <QObject>
 #include <QSize>
 
+#include "TextTranslation.h"
 #include "VFileDevice.h"
 
 #include <functional>
@@ -128,6 +129,9 @@ public:
 
 	mCacheSet* graphicCaches();
 	int stateSlot() const { return m_stateSlot; }
+
+	// Apply or revert the per-game in-memory text translation (GBA only).
+	void applyTextTranslation(bool enable);
 
 	void setOverride(std::unique_ptr<Override> override);
 	Override* override() { return m_override.get(); }
@@ -280,6 +284,7 @@ private:
 	std::unique_ptr<Override> m_override;
 
 	uint64_t m_frameCounter;
+	QList<TranslationPatch> m_appliedTranslation;
 	QList<std::function<void()>> m_resetActions;
 	QList<std::function<void()>> m_frameActions;
 #if (QT_VERSION >= QT_VERSION_CHECK(5, 14, 0))

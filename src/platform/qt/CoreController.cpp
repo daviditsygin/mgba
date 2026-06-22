@@ -14,6 +14,7 @@
 
 #include <QAbstractButton>
 #include <QDateTime>
+#include <QFileInfo>
 #include <QMessageBox>
 #include <QMutexLocker>
 
@@ -22,6 +23,8 @@
 #include <mgba/feature/video-logger.h>
 #ifdef M_CORE_GBA
 #include <mgba/internal/gba/gba.h>
+#include <mgba/internal/gba/cart/gpio.h>
+#include <mgba/internal/gba/memory.h>
 #include <mgba/internal/gba/renderers/cache-set.h>
 #include <mgba/internal/gba/sharkport.h>
 #endif
@@ -30,7 +33,9 @@
 #include <mgba/internal/gb/renderers/cache-set.h>
 #endif
 #include "feature/sqlite3/no-intro.h"
+#include <mgba/core/config.h>
 #include <mgba-util/math.h>
+#include <mgba-util/memory.h>
 #include <mgba-util/vfs.h>
 
 #include "moc_CoreController.cpp"
@@ -389,6 +394,119 @@ void CoreController::clearMultiplayerController() {
 	}
 	m_multiplayer->detachGame(this);
 	m_multiplayer = nullptr;
+}
+
+void CoreController::applyTextTranslation(bool enable) {
+#ifdef M_CORE_GBA
+	if (platform() != mPLATFORM_GBA) {
+		return;
+	}
+	Interrupter interrupter(this);
+	GBA* gba = static_cast<GBA*>(m_threadContext.core->board);
+	if (!gba || !gba->memory.rom) {
+		return;
+	}
+
+	// Resolve <configDir>/translations/<NAME>.json (loaded for both apply and revert, so
+	// the live VRAM update can run in either direction). Candidate names in priority order:
+	// the 4-char game code, the ROM's base filename, then a shared _default.json.
+	const GBACartridge* cart = reinterpret_cast<const GBACartridge*>(gba->memory.rom);
+	char code[4];
+	memcpy(code, &cart->id, 4);
+	bool validCode = true;
+	for (int i = 0; i < 4; ++i) {
+		char c = code[i];
+		bool alnum = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+		if (!alnum) {
+			validCode = false;
+			break;
+		}
+	}
+	char configDir[512] = {0};
+	mCoreConfigDirectory(configDir, sizeof(configDir));
+	QString dir = QString("%1/translations").arg(configDir);
+	QStringList candidates;
+	if (validCode) {
+		candidates << QString::fromLatin1(code, 4);
+	}
+	QString base = QFileInfo(path()).completeBaseName();
+	if (!base.isEmpty()) {
+		candidates << base;
+	}
+	candidates << QStringLiteral("_default");
+	TextTranslation tt;
+	bool loaded = false;
+	for (const QString& name : candidates) {
+		if (tt.loadFromFile(QString("%1/%2.json").arg(dir).arg(name))) {
+			loaded = true;
+			break;
+		}
+	}
+
+	// Live-update text already drawn on screen (tile-indexed fonts only; no-ops otherwise).
+	const int vramEntries = GBA_SIZE_VRAM / 2;
+	auto applyVram = [&](const QList<VramEdit>& edits) {
+		uint16_t* vram = gba->video.vram;
+		for (const VramEdit& ed : edits) {
+			vram[ed.index] = ed.replacement;
+			if (gba->video.renderer && gba->video.renderer->writeVRAM) {
+				gba->video.renderer->writeVRAM(gba->video.renderer, ed.index * 2);
+			}
+		}
+		return edits.size();
+	};
+
+	if (!enable) {
+		// Revert ROM patches (restore saved original bytes).
+		uint8_t* rom = reinterpret_cast<uint8_t*>(gba->memory.rom);
+		for (const TranslationPatch& patch : m_appliedTranslation) {
+			if (patch.offset + static_cast<quint32>(patch.original.size()) <= gba->memory.romSize) {
+				memcpy(rom + patch.offset, patch.original.constData(), patch.original.size());
+			}
+		}
+		m_appliedTranslation.clear();
+		if (loaded) {
+			applyVram(tt.buildVramEdits(gba->video.vram, vramEntries, /*reverse=*/true));
+		}
+		return;
+	}
+
+	if (!loaded) {
+		qInfo("[translation] no translation file found in %s", dir.toUtf8().constData());
+		return;
+	}
+
+	if (m_appliedTranslation.isEmpty()) {
+		// Make the ROM writable if it is a read-only memory map (mirrors GBAApplyPatch).
+		if (gba->isPristine) {
+			void* newRom = anonymousMemoryMap(GBA_SIZE_ROM0);
+			memcpy(newRom, gba->memory.rom, gba->memory.romSize);
+			if (gba->romVf) {
+				gba->romVf->unmap(gba->romVf, gba->memory.rom, gba->pristineRomSize);
+			}
+			gba->isPristine = false;
+			gba->memory.rom = static_cast<uint32_t*>(newRom);
+			gba->memory.hw.gpioBase = &reinterpret_cast<uint16_t*>(gba->memory.rom)[GPIO_REG_DATA >> 1];
+			// Refresh the CPU's cached execution region so it no longer points at the old buffer.
+			gba->cpu->memory.setActiveRegion(gba->cpu, gba->cpu->gprs[ARM_PC]);
+		}
+		uint8_t* rom = reinterpret_cast<uint8_t*>(gba->memory.rom);
+		QStringList skipped;
+		QList<TranslationPatch> patches = tt.buildPatches(rom, gba->memory.romSize, &skipped);
+		for (const TranslationPatch& patch : patches) {
+			memcpy(rom + patch.offset, patch.replacement.constData(), patch.replacement.size());
+		}
+		m_appliedTranslation = patches;
+		for (const QString& s : skipped) {
+			qWarning("[translation] skipped %s", s.toUtf8().constData());
+		}
+		qInfo("[translation] applied %d ROM patch(es)", static_cast<int>(patches.size()));
+	}
+	// Live VRAM update for matching text currently on screen (original -> translated).
+	applyVram(tt.buildVramEdits(gba->video.vram, vramEntries, /*reverse=*/false));
+#else
+	Q_UNUSED(enable);
+#endif
 }
 
 mCacheSet* CoreController::graphicCaches() {

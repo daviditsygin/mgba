@@ -903,6 +903,9 @@ void Window::gameStarted() {
 	m_config->updateOption("lockAspectRatio");
 	m_config->updateOption("interframeBlending");
 	m_config->updateOption("resampleVideo");
+	if (m_config->getOption("translationEnabled").toInt()) {
+		m_controller->applyTextTranslation(true);
+	}
 	if (m_savedScale > 0) {
 		resizeFrame(size * m_savedScale);
 	}
@@ -1648,6 +1651,15 @@ void Window::setupMenu(QMenuBar* menubar) {
 		}
 	}, this);
 	m_config->updateOption("lockAspectRatio");
+
+	ConfigOption* textTranslation = m_config->addOption("translationEnabled");
+	textTranslation->addBoolean(tr("Text Translation"), &m_actions, "emu");
+	textTranslation->connect([this](const QVariant& value) {
+		if (m_controller) {
+			m_controller->applyTextTranslation(value.toBool());
+		}
+	}, this);
+	m_config->updateOption("translationEnabled");
 
 	ConfigOption* lockIntegerScaling = m_config->addOption("lockIntegerScaling");
 	lockIntegerScaling->addBoolean(tr("Force integer scaling"), &m_actions, "av");
